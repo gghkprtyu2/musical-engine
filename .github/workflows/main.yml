@@ -1,0 +1,45 @@
+name: FreeCloudPC
+
+on:
+  workflow_dispatch:
+
+jobs:
+  cloudpc:
+    runs-on: windows-latest
+    timeout-minutes: 360
+
+    steps:
+      - name: Enable RDP
+        shell: powershell
+        run: |
+          $password = "OpzCloud123!"
+
+          net user runneradmin $password
+          net localgroup administrators runneradmin /add
+
+          Set-ItemProperty -Path 'HKLM:\System\CurrentControlSet\Control\Terminal Server' -Name "fDenyTSConnections" -Value 0
+
+          Enable-NetFirewallRule -DisplayGroup "Remote Desktop"
+
+      - name: Install Tailscale
+        shell: powershell
+        run: |
+          winget install Tailscale.Tailscale --silent --accept-package-agreements --accept-source-agreements
+
+      - name: Connect Tailscale
+        shell: powershell
+        run: |
+          & "C:\Program Files\Tailscale\tailscale.exe" up --authkey PUT_YOUR_TSKEY_HERE
+
+      - name: Show IP
+        shell: powershell
+        run: |
+          & "C:\Program Files\Tailscale\tailscale.exe" ip
+
+      - name: Keep Alive
+        shell: powershell
+        run: |
+          while ($true) {
+            Write-Output "Cloud PC Running..."
+            Start-Sleep -Seconds 60
+          }
